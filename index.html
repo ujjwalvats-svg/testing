@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Webhook Testing Guide — App Ecosystem (QA)</title>
+<style>
+  :root {
+    --primary: #4F46E5;
+    --primary-dark: #3730A3;
+    --accent: #10B981;
+    --warn: #F59E0B;
+    --danger: #EF4444;
+    --bg: #F9FAFB;
+    --surface: #FFFFFF;
+    --text: #111827;
+    --muted: #6B7280;
+    --border: #E5E7EB;
+    --code-bg: #1F2937;
+    --code-text: #F3F4F6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.6;
+    color: var(--text);
+    background: var(--bg);
+    margin: 0;
+    padding: 0;
+  }
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+  header.doc-header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff;
+    padding: 48px 24px;
+    text-align: center;
+  }
+  header.doc-header h1 {
+    margin: 0 0 8px;
+    font-size: 32px;
+    font-weight: 700;
+  }
+  header.doc-header .subtitle {
+    opacity: 0.9;
+    font-size: 16px;
+  }
+  header.doc-header .meta {
+    margin-top: 16px;
+    font-size: 13px;
+    opacity: 0.8;
+  }
+  h2 {
+    color: var(--primary-dark);
+    font-size: 24px;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 8px;
+    margin-top: 48px;
+  }
+  h3 {
+    color: var(--text);
+    font-size: 18px;
+    margin-top: 32px;
+  }
+  h4 {
+    margin-top: 20px;
+    margin-bottom: 8px;
+    font-size: 15px;
+    color: var(--primary-dark);
+  }
+  p { margin: 12px 0; }
+  ul, ol { padding-left: 24px; }
+  li { margin: 6px 0; }
+  a { color: var(--primary); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code {
+    background: #EEF2FF;
+    color: var(--primary-dark);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.92em;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 16px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+  }
+  .callout {
+    border-left: 4px solid var(--primary);
+    background: #EEF2FF;
+    padding: 14px 18px;
+    margin: 20px 0;
+    border-radius: 0 6px 6px 0;
+  }
+  .callout.warn { border-color: var(--warn); background: #FEF3C7; }
+  .callout.info { border-color: var(--primary); background: #EEF2FF; }
+  .callout.success { border-color: var(--accent); background: #ECFDF5; }
+  .callout.danger { border-color: var(--danger); background: #FEE2E2; }
+  .callout strong { display: block; margin-bottom: 4px; }
+  figure {
+    margin: 18px 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  figure img {
+    width: 100%;
+    display: block;
+  }
+  figcaption {
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--muted);
+    background: #F3F4F6;
+    border-top: 1px solid var(--border);
+  }
+  .step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 20px 0;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .step h3 {
+    margin-top: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 16px 0;
+    background: var(--surface);
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 14px;
+  }
+  th {
+    background: #F3F4F6;
+    font-weight: 600;
+  }
+  .toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 24px;
+    margin: 24px 0;
+  }
+  .toc h3 { margin-top: 0; }
+  .toc ol { margin: 0; }
+  .toc a { color: var(--text); }
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .pill.qa { background: #DBEAFE; color: #1E40AF; }
+  .pill.dev { background: #FEF3C7; color: #92400E; }
+  .pill.admin { background: #FEE2E2; color: #991B1B; }
+</style>
+</head>
+<body>
+
+<header class="doc-header">
+  <h1>Webhook Testing Guide — App Ecosystem (QA)</h1>
+  <div class="subtitle">A step-by-step guide for QA engineers to test webhooks on the GoKwik App Ecosystem</div>
+  <div class="meta">Owner: QA Team &nbsp;·&nbsp; Last updated: 2026-05-14</div>
+</header>
+
+<div class="container">
+
+<!-- ====================== INTRO ====================== -->
+<section>
+  <h2>Purpose of this document</h2>
+  <p>
+    This document explains <strong>how to test a webhook end-to-end on the GoKwik App Ecosystem</strong> — from creating a developer app, to publishing it,
+    installing it on a merchant store, and finally verifying that the webhook fires when the expected event happens.
+  </p>
+  <p>
+    It is written so that any new QA engineer (or developer) can follow the steps without prior context. Each step has the exact screen they should see.
+  </p>
+</section>
+
+<!-- ====================== DEFINITIONS ====================== -->
+<section>
+  <h2>Quick definitions</h2>
+
+  <div class="callout info">
+    <strong>What is a webhook?</strong>
+    A webhook is an automatic HTTP <code>POST</code> message that one system sends to another system the moment a specific event happens.
+  </div>
+
+  <div class="callout info">
+    <strong>What is the App Ecosystem?</strong>
+    The App Ecosystem is the GoKwik platform where a developer can <em>create</em> an app, <em>get it reviewed</em>, <em>publish</em> it,
+    and then <em>install</em> it on a merchant store from the GK Dashboard.
+  </div>
+</section>
+
+<!-- ====================== FLOW DIAGRAM ====================== -->
+<section id="flow-diagram">
+  <h2>The full picture — end-to-end flow</h2>
+  <p>
+    The webhook test touches <strong>four systems</strong>: the Developer Portal, the Admin Portal, the GK Merchant Dashboard, and an external
+    Webhook Receiver. The diagram below shows the order of actions, who does what, and where the OAuth handshake fits in.
+  </p>
+
+  <!-- ===== Phase chain ===== -->
+  <figure style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px;">
+    <svg viewBox="0 0 960 360" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;" role="img" aria-label="Phase chain diagram">
+      <defs>
+        <marker id="arr-primary" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+          <path d="M0,0 L10,6 L0,12 z" fill="#4F46E5"/>
+        </marker>
+      </defs>
+
+      <text x="480" y="28" text-anchor="middle" font-size="16" font-weight="bold" fill="#3730A3"
+            font-family="-apple-system,Segoe UI,Roboto,sans-serif">High-level flow: 4 phases</text>
+
+      <!-- Phase 1 -->
+      <rect x="20" y="60" width="215" height="270" rx="10" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/>
+      <rect x="20" y="60" width="215" height="40" rx="10" fill="#4F46E5"/>
+      <rect x="20" y="80" width="215" height="20" fill="#4F46E5"/>
+      <text x="127" y="86" text-anchor="middle" fill="white" font-size="13" font-weight="bold"
+            font-family="-apple-system,Segoe UI,Roboto,sans-serif">Phase 1 — Build</text>
+      <text x="127" y="98" text-anchor="middle" fill="#E0E7FF" font-size="11"
+            font-family="-apple-system,Segoe UI,Roboto,sans-serif">Developer Portal</text>
+      <g font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" fill="#111827">
+        <text x="36" y="128">1. Create agent (app)</text>
+        <text x="36" y="152">2. Set OAuth redirect URI</text>
+        <text x="46" y="167" fill="#6B7280" font-size="10">(placeholder: https://google.com)</text>
+        <text x="36" y="190">3. Add scopes / permissions</text>
+        <text x="36" y="214">4. Add webhook endpoint</text>
+        <text x="46" y="229" fill="#6B7280" font-size="10">(public receiver URL)</text>
+        <text x="36" y="252">5. Subscribe to events</text>
+        <text x="36" y="276">6. Upload build (ZIP)</text>
+        <text x="36" y="300">7. Submit for review</text>
+      </g>
+
+      <!-- Arrow 1 -->
+      <line x1="237" y1="195" x2="263" y2="195" stroke="#4F46E5" stroke-width="2" marker-end="url(#arr-primary)"/>
+
+      <!-- Phase 2 -->
+      <rect x="265" y="60" width="215" height="270" rx="10" fill="#FEE2E2" stroke="#EF4444" stroke-width="2"/>
+      <rect x="265" y="60" width="215" height="40" rx="10" fill="#EF4444"/>
+      <rect x="265" y="80" width="215" height="20" fill="#EF4444"/>
+      <text x="372" y="86" text-anchor="middle" fill="white" font-size="13" font-weight="bold"
+            font-family="-apple-system,Segoe UI,Roboto,sans-serif">Phase 2 — Approve</text>
+      <text x="372" y="98" text-anchor="middle" fill="#FECACA" font-size="11"
+            font-family="-apple-system,Segoe UI,Roboto,sans-serif">Admin Portal</text>
+      <g font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" fill="#111827">
+        <text x="281" y="128">8. Log in to Admin Portal</text>
+        <text x="281" y="152">9. Open Review Queue</text>
+        <text x="281" y="176">10. Click "Review" on app</text>
+        <text x="281" y="200">11. Click "Approve"</text>
+        <text x="281" y="228" fill="#991B1B" font-style="italic">↩ App returns to Developer</text>
+        <text x="281" y="242" fill="#991B1B" font-style="italic">   with status = Approved</text>
+        <text x="281" y="278">12. Back in Dev Portal:</text>
+        <text x="281" y="294" font-weight="bold">     click "Publish Now"</text>
+      </g>
+
+      <!-- Arrow 2 -->
+      <line x1="482" y1="195" x2="508" y2="195" stroke="#4F46E5" stroke-width="2" marker-end="url(#arr-primary)"/>
+
+      <!-- Phase 3 -->
+      <rect x="510" y="60" width="215" height="270" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+      <rect x="510" y="60" width="215" height="40" rx="10" fill="#10B981"/>
+      <rect x="510" y="80" width="215" height="20" fill="#10B981"/>
+      <text x="617" y="86" text-anchor="middle" fill="white" font-size="13" font-weight="bold"
+            font-family="-apple-system,Segoe UI,Roboto,sans-serif">Phase 3 — Install</text>
+      <text x="617" y="98" text-anchor="middle" fill="#D1FAE5" font-size="11"
+            font-family="-apple-system,Segoe UI,Roboto,sans-serif">GK Merchant Dashboard</text>
+      <g font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" fill="#111827">
+        <text x="526" y="128">13. Open GK Dashboard</text>
+        <text x="526" y="152">14. Pick test merchant</text>
+        <text x="526" y="176">15. Merchant Apps → App Store</text>
+        <text x="526" y="200">16. Search the app, click Install</text>
+        <text x="526" y="228" fill="#065F46" font-style="italic">⚠ Browser redirects to</text>
+        <text x="526" y="242" fill="#065F46" font-style="italic">   https://google.com — that's</text>
+        <text x="526" y="256" fill="#065F46" font-style="italic">   expected. Install is half done.</text>
+        <text x="526" y="282">17. Open DevTools → Network</text>
+        <text x="526" y="298" font-weight="bold">     copy "code" from URL</text>
+      </g>
+
+      <!-- Arrow 3 -->
+      <line x1="727" y1="195" x2="753" y2="195" stroke="#4F46E5" stroke-width="2" marker-end="url(#arr-primary)"/>
+
+      <!-- Phase 4 -->
+      <rect x="755" y="60" width="185" height="270" rx="10" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+      <rect x="755" y="60" width="185" height="40" rx="10" fill="#F59E0B"/>
+      <rect x="755" y="80" width="185" height="20" fill="#F59E0B"/>
+      <text x="847" y="86" text-anchor="middle" fill="white" font-size="13" font-weight="bold"
+            font-family="-apple-system,Segoe UI,Roboto,sans-serif">Phase 4 — Verify</text>
+      <text x="847" y="98" text-anchor="middle" fill="#FDE68A" font-size="11"
+            font-family="-apple-system,Segoe UI,Roboto,sans-serif">Terminal + Receiver</text>
+      <g font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" fill="#111827">
+        <text x="771" y="128">18. curl POST</text>
+        <text x="781" y="142" font-family="monospace" font-size="11">/api/v1/oauth/token</text>
+        <text x="781" y="156" fill="#6B7280" font-size="10">code + clientId + secret</text>
+        <text x="771" y="180">19. App is now installed</text>
+        <text x="781" y="194" fill="#6B7280" font-size="10">(fully active for merchant)</text>
+        <text x="771" y="220">20. Trigger event on store</text>
+        <text x="781" y="234" fill="#6B7280" font-size="10">(create order, fulfill, etc.)</text>
+        <text x="771" y="262">21. Check webhook receiver</text>
+        <text x="771" y="284" font-weight="bold" fill="#065F46">✓ Payload received</text>
+        <text x="771" y="298" font-weight="bold" fill="#991B1B">✗ Bug if missing/wrong</text>
+      </g>
+
+    </svg>
+    <figcaption>End-to-end flow split into 4 phases, with the actor system for each.</figcaption>
+  </figure>
+
+  <!-- ===== OAuth handshake detail ===== -->
+  <figure style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px;margin-top:24px;">
+    <svg viewBox="0 0 960 480" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;" role="img" aria-label="OAuth and webhook detail sequence">
+      <defs>
+        <marker id="seq-arr" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+          <path d="M0,0 L10,6 L0,12 z" fill="#4F46E5"/>
+        </marker>
+        <marker id="seq-arr-green" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+          <path d="M0,0 L10,6 L0,12 z" fill="#10B981"/>
+        </marker>
+      </defs>
+
+      <text x="480" y="28" text-anchor="middle" font-size="16" font-weight="bold" fill="#3730A3"
+            font-family="-apple-system,Segoe UI,Roboto,sans-serif">
+        Detail: how the install completes and how the webhook reaches you
+      </text>
+
+      <!-- Actor headers -->
+      <g font-family="-apple-system,Segoe UI,Roboto,sans-serif">
+        <rect x="40" y="50" width="170" height="40" rx="6" fill="#10B981"/>
+        <text x="125" y="76" text-anchor="middle" fill="white" font-weight="bold" font-size="13">GK Dashboard (browser)</text>
+
+        <rect x="265" y="50" width="170" height="40" rx="6" fill="#F59E0B"/>
+        <text x="350" y="76" text-anchor="middle" fill="white" font-weight="bold" font-size="13">User (terminal)</text>
+
+        <rect x="490" y="50" width="190" height="40" rx="6" fill="#4F46E5"/>
+        <text x="585" y="76" text-anchor="middle" fill="white" font-weight="bold" font-size="13">App Ecosystem Backend</text>
+
+        <rect x="735" y="50" width="185" height="40" rx="6" fill="#6366F1"/>
+        <text x="827" y="76" text-anchor="middle" fill="white" font-weight="bold" font-size="13">Webhook Receiver</text>
+      </g>
+
+      <!-- Lifelines -->
+      <line x1="125" y1="90" x2="125" y2="460" stroke="#10B981" stroke-width="1" stroke-dasharray="4,4"/>
+      <line x1="350" y1="90" x2="350" y2="460" stroke="#F59E0B" stroke-width="1" stroke-dasharray="4,4"/>
+      <line x1="585" y1="90" x2="585" y2="460" stroke="#4F46E5" stroke-width="1" stroke-dasharray="4,4"/>
+      <line x1="827" y1="90" x2="827" y2="460" stroke="#6366F1" stroke-width="1" stroke-dasharray="4,4"/>
+
+      <!-- Step labels (left of diagram) -->
+      <g font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="11" fill="#6B7280">
+        <text x="10" y="120">①</text>
+        <text x="10" y="170">②</text>
+        <text x="10" y="220">③</text>
+        <text x="10" y="270">④</text>
+        <text x="10" y="320">⑤</text>
+        <text x="10" y="370">⑥</text>
+        <text x="10" y="420">⑦</text>
+      </g>
+
+      <!-- 1. Click install — GK → Backend (returns code in URL) -->
+      <line x1="135" y1="120" x2="575" y2="120" stroke="#4F46E5" stroke-width="2" marker-end="url(#seq-arr)"/>
+      <text x="350" y="115" text-anchor="middle" font-size="12" fill="#111827" font-family="-apple-system,Segoe UI,Roboto,sans-serif">Merchant clicks Install → /authorize</text>
+
+      <!-- 2. Backend → GK: redirect with ?code=... -->
+      <line x1="575" y1="170" x2="135" y2="170" stroke="#4F46E5" stroke-width="2" marker-end="url(#seq-arr)"/>
+      <text x="350" y="165" text-anchor="middle" font-size="12" fill="#111827" font-family="-apple-system,Segoe UI,Roboto,sans-serif">302 Redirect to redirect_uri?code=XXXX  (lands on google.com)</text>
+
+      <!-- 3. User copies code from network tab — GK → User -->
+      <line x1="135" y1="220" x2="340" y2="220" stroke="#10B981" stroke-width="2" marker-end="url(#seq-arr-green)" stroke-dasharray="4,3"/>
+      <text x="237" y="215" text-anchor="middle" font-size="12" fill="#065F46" font-family="-apple-system,Segoe UI,Roboto,sans-serif">User copies "code" from DevTools Network tab</text>
+
+      <!-- 4. QA → Backend: POST /oauth/token -->
+      <line x1="360" y1="270" x2="575" y2="270" stroke="#4F46E5" stroke-width="2" marker-end="url(#seq-arr)"/>
+      <text x="467" y="262" text-anchor="middle" font-size="12" fill="#111827" font-family="-apple-system,Segoe UI,Roboto,sans-serif">POST /api/v1/oauth/token</text>
+      <text x="467" y="278" text-anchor="middle" font-size="10" fill="#6B7280" font-family="monospace">{ code, clientId, clientSecret, redirectUri }</text>
+
+      <!-- 5. Backend → QA: access_token (install complete) -->
+      <line x1="575" y1="320" x2="360" y2="320" stroke="#4F46E5" stroke-width="2" marker-end="url(#seq-arr)"/>
+      <text x="467" y="312" text-anchor="middle" font-size="12" fill="#111827" font-family="-apple-system,Segoe UI,Roboto,sans-serif">200 OK { access_token }</text>
+      <text x="467" y="328" text-anchor="middle" font-size="10" fill="#065F46" font-style="italic" font-family="-apple-system,Segoe UI,Roboto,sans-serif">→ install is now marked complete for merchant</text>
+
+      <!-- 6. Trigger event on the store -->
+      <line x1="135" y1="370" x2="575" y2="370" stroke="#10B981" stroke-width="2" marker-end="url(#seq-arr-green)"/>
+      <text x="350" y="362" text-anchor="middle" font-size="12" fill="#111827" font-family="-apple-system,Segoe UI,Roboto,sans-serif">Merchant performs action (place order, create product, …)</text>
+      <text x="350" y="378" text-anchor="middle" font-size="10" fill="#6B7280" font-family="-apple-system,Segoe UI,Roboto,sans-serif">platform produces the matching event</text>
+
+      <!-- 7. Backend → Webhook Receiver: POST webhook -->
+      <line x1="595" y1="420" x2="817" y2="420" stroke="#10B981" stroke-width="2" marker-end="url(#seq-arr-green)"/>
+      <text x="706" y="412" text-anchor="middle" font-size="12" fill="#065F46" font-weight="bold" font-family="-apple-system,Segoe UI,Roboto,sans-serif">POST  webhook payload</text>
+      <text x="706" y="428" text-anchor="middle" font-size="10" fill="#6B7280" font-family="-apple-system,Segoe UI,Roboto,sans-serif">{ event_type, merchant_id, ... }</text>
+
+    </svg>
+    <figcaption>
+      The OAuth handshake (steps ①–⑤) is what finishes the install when there is no real backend.
+      Once the install is complete, real events from the merchant store (⑥) become webhook POSTs to the receiver (⑦).
+    </figcaption>
+  </figure>
+
+  <div class="callout info" style="margin-top:20px;">
+    <strong>Read this diagram like a checklist</strong>
+    If a webhook never arrives, walk the diagram from left to right: did the app reach <em>Published</em>? Did the install actually finish
+    (i.e. did <code>/oauth/token</code> return 200)? Is the event being triggered on the <em>same</em> merchant the app is installed on? Is the
+    receiver URL still alive? Most QA bugs are one of these four.
+  </div>
+</section>
+
+<!-- ====================== TOC ====================== -->
+<div class="toc">
+  <h3>Table of contents</h3>
+  <ol>
+    <li><a href="#flow-diagram">The full picture — end-to-end flow</a></li>
+    <li><a href="#prereq">Pre-requisites and setup</a></li>
+    <li><a href="#urls">URLs and credentials</a></li>
+    <li><a href="#steps">Step-by-step testing process</a></li>
+    <li><a href="#why-auth">Why we use the OAuth token API</a></li>
+    <li><a href="#examples">Reference: example tickets we have tested</a></li>
+    <li><a href="#tips">Tips and common gotchas</a></li>
+  </ol>
+</div>
+
+<!-- ====================== PREREQ ====================== -->
+<section id="prereq">
+  <h2>1. Pre-requisites and setup</h2>
+
+  <h4>1.1 VPN</h4>
+  <p>
+    Make sure the <strong>Pritunl VPN client</strong> is open and connected. All QA environments are behind VPN; nothing will load otherwise.
+  </p>
+
+  <h4>1.2 CORS-disabled Chrome</h4>
+  <p>
+    The dashboards, the developer portal, and the admin portal need to be opened in a <strong>CORS-disabled Chrome session</strong>,
+    otherwise some calls between the three apps will fail in the browser.
+  </p>
+  <p>Launch it with this command (Linux):</p>
+  <pre><code>google-chrome --disable-web-security --user-data-dir="/tmp/chrome_dev_test"</code></pre>
+
+  <div class="callout warn">
+    <strong>Important</strong>
+    Use this CORS-disabled window only for QA testing. Do not use it for normal browsing.
+  </div>
+
+  <h4>1.3 A public webhook receiver</h4>
+  <p>
+    You need a publicly reachable URL that can accept <code>POST</code> requests and show you the payload it received.
+    Use any of these:
+  </p>
+  <ul>
+    <li><a href="https://webhookrelay.com/webhook-bin" target="_blank">https://webhookrelay.com/webhook-bin</a> (used in this guide)</li>
+    <li><a href="https://webhook.site" target="_blank">https://webhook.site</a></li>
+    <li><a href="https://beeceptor.com" target="_blank">https://beeceptor.com</a></li>
+  </ul>
+  <p>Open the receiver, copy the unique URL it gives you, and keep that tab open — webhooks will appear here.</p>
+</section>
+
+<!-- ====================== URLS ====================== -->
+<section id="urls">
+  <h2>2. URLs and credentials</h2>
+
+  <table>
+    <thead>
+      <tr><th>Purpose</th><th>URL</th><th>Login</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="pill qa">QA</span> GoKwik Merchant Dashboard</td>
+        <td><a href="https://qa-mdashboard.dev.gokwik.in/executive-summary" target="_blank">qa-mdashboard.dev.gokwik.in</a></td>
+        <td>Use your QA merchant store login</td>
+      </tr>
+      <tr>
+        <td><span class="pill dev">Developer</span> App Ecosystem — Developer Portal</td>
+        <td><a href="https://qa-developers.dev.gokwik.in/login" target="_blank">qa-developers.dev.gokwik.in</a></td>
+        <td>Create your own account (signup → OTP → login)</td>
+      </tr>
+      <tr>
+        <td><span class="pill admin">Admin</span> App Ecosystem — Admin Portal</td>
+        <td><a href="https://qa-adm-apps.dev.gokwik.in/login" target="_blank">qa-adm-apps.dev.gokwik.in</a></td>
+        <td>
+          Email: <code>sikander@gokwik.co</code><br>
+          Password: <code>12345678</code>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <strong>Credentials note</strong>
+    The admin portal credentials above are shared QA credentials. Do not change the password.
+  </div>
+</section>
+
+<!-- ====================== STEPS ====================== -->
+<section id="steps">
+  <h2>3. Step-by-step testing process</h2>
+
+  <!-- STEP 1 -->
+  <div class="step">
+    <h3><span class="step-num">1</span> Log in to the Developer Portal</h3>
+    <p>
+      Open <a href="https://qa-developers.dev.gokwik.in/login" target="_blank">qa-developers.dev.gokwik.in</a> in the CORS-disabled browser
+      and sign in (or sign up + verify OTP if you don't have an account).
+    </p>
+    <p>You'll land on the developer dashboard that lists your existing agents.</p>
+    <figure>
+      <img src="images/step-01-developer-dashboard.png" alt="Developer Portal dashboard">
+      <figcaption>Developer Portal dashboard — click <strong>+ Create Agent</strong> on the top right to start.</figcaption>
+    </figure>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step">
+    <h3><span class="step-num">2</span> Create a new agent (app)</h3>
+    <p>Click <strong>+ Create Agent</strong>. A dialog opens — fill in:</p>
+    <ul>
+      <li><strong>Agent Name</strong> — any unique, memorable name (3–100 characters).</li>
+      <li><strong>Description</strong> — what the agent does (minimum 10 characters).</li>
+      <li><strong>App Kind</strong> — choose <code>Embedded</code> for a ZIP-based app.</li>
+      <li><strong>Distribution Type</strong> — <code>Public</code> (or <code>Private</code> if you want to restrict).</li>
+      <li><strong>Categories</strong> — pick the categories that match the use case.</li>
+    </ul>
+    <figure>
+      <img src="images/step-02-create-agent-dialog-empty.png" alt="Empty Create Agent dialog">
+      <figcaption>The blank "Create a new agent" dialog.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/step-03-create-agent-dialog-filled.png" alt="Filled Create Agent dialog">
+      <figcaption>Same dialog with name, description, and 2 categories selected. Click <strong>Create Agent</strong>.</figcaption>
+    </figure>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step">
+    <h3><span class="step-num">3</span> Verify the agent was created</h3>
+    <p>After creation you land on the agent's <strong>Details</strong> page in <em>Draft</em> status.</p>
+    <figure>
+      <img src="images/step-04-agent-created-basic-info.png" alt="Agent created — Basic Information">
+      <figcaption>Newly created agent in <strong>Draft</strong> status. The left sidebar shows Details, Credentials, Webhooks, and Versions.</figcaption>
+    </figure>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step">
+    <h3><span class="step-num">4</span> Configure the OAuth redirect URI</h3>
+    <p>
+      Scroll to the <strong>OAuth Settings</strong> section. We don't have a live callback URL during QA, so put any valid URL here —
+      for example <code>https://google.com</code>.
+    </p>
+    <div class="callout info">
+      <strong>Why a placeholder URL is fine here</strong>
+      We will <em>not</em> rely on the redirect to complete OAuth. Instead, we'll read the <code>code</code> from the browser's
+      network tab and exchange it manually using the <code>/oauth/token</code> API. The redirect URI is only required by the form
+      validator — Google.com is just a public valid URL we know will exist.
+    </div>
+    <figure>
+      <img src="images/step-06-oauth-redirect-uri.png" alt="OAuth Settings with redirect URI">
+      <figcaption>OAuth Settings — <code>Redirect URI</code> set to <code>https://google.com</code>.</figcaption>
+    </figure>
+  </div>
+
+  <!-- STEP 5 -->
+  <div class="step">
+    <h3><span class="step-num">5</span> Add required permissions (scopes)</h3>
+    <p>
+      Scroll to <strong>Permissions</strong> and select only the scopes your webhook events actually need.
+      For example, for loyalty events select <code>read_loyalty</code> and <code>write_loyalty</code>.
+    </p>
+    <figure>
+      <img src="images/step-05-permissions-loyalty.png" alt="Loyalty permissions selected">
+      <figcaption>Settings group expanded — <code>read_loyalty</code> and <code>write_loyalty</code> selected.</figcaption>
+    </figure>
+    <p>Click <strong>Save Changes</strong> on top right of the page.</p>
+  </div>
+
+  <!-- STEP 6 -->
+  <div class="step">
+    <h3><span class="step-num">6</span> Add a webhook endpoint and subscribe to events</h3>
+    <p>From the left sidebar click <strong>Webhooks</strong>. On a new agent it's empty:</p>
+    <figure>
+      <img src="images/step-07-webhooks-empty.png" alt="No webhook endpoints yet">
+      <figcaption>Webhooks page — click <strong>Create Endpoint</strong> (or <strong>Create Your First Endpoint</strong>).</figcaption>
+    </figure>
+    <p>In the dialog:</p>
+    <ol>
+      <li>Paste the public webhook receiver URL you opened earlier (e.g. a webhookrelay.com bin URL).</li>
+      <li>Tick only the events you want to test (e.g. <code>loyalty/points_credited</code> and <code>loyalty/points_debited</code>).</li>
+      <li>Click <strong>Create Endpoint</strong>.</li>
+    </ol>
+    <figure>
+      <img src="images/step-08-create-webhook-endpoint.png" alt="Create Webhook Endpoint dialog">
+      <figcaption>Endpoint URL filled in, 2 loyalty events selected.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/step-09-webhook-created.png" alt="Webhook created successfully">
+      <figcaption>Confirmation: 2 webhooks created successfully and the endpoint is now active.</figcaption>
+    </figure>
+  </div>
+
+  <!-- STEP 7 -->
+  <div class="step">
+    <h3><span class="step-num">7</span> Upload a build (version)</h3>
+    <p>From the left sidebar click <strong>Versions</strong>, then <strong>Upload Build</strong>.</p>
+    <figure>
+      <img src="images/step-10-versions-empty.png" alt="Versions page — upload first build">
+      <figcaption>Versions page — no versions yet.</figcaption>
+    </figure>
+    <p>In the dialog, give it a semantic version (e.g. <code>1.0.0</code>) and attach any valid <code>.zip</code> file. For QA testing the zip can be any small placeholder — we are not testing the build, we are testing the webhook flow.</p>
+    <figure>
+      <img src="images/step-11-upload-agent-build.png" alt="Upload Agent Build dialog">
+      <figcaption>Upload Agent Build — Version <code>1.0.0</code>, any zip file attached.</figcaption>
+    </figure>
+  </div>
+
+  <!-- STEP 8 -->
+  <div class="step">
+    <h3><span class="step-num">8</span> Submit for review</h3>
+    <p>After upload, the current version is in <strong>Draft</strong> state. Click <strong>Submit for Review</strong>.</p>
+    <figure>
+      <img src="images/step-12-version-draft.png" alt="Current version draft">
+      <figcaption>Version 1.0.0 is now in Draft — click <strong>Submit for Review</strong>.</figcaption>
+    </figure>
+    <p>Fill in the review form (notes are optional — you can leave the URL fields blank for QA).</p>
+    <figure>
+      <img src="images/step-13-submit-for-review.png" alt="Submit for Review dialog">
+      <figcaption>Submission Notes / Privacy Policy URL / Support Email / Demo URL — all optional. Click <strong>Submit for Review</strong>.</figcaption>
+    </figure>
+  </div>
+
+  <!-- STEP 9 -->
+  <div class="step">
+    <h3><span class="step-num">9</span> Approve the app from the Admin Portal</h3>
+    <p>
+      Open a new tab and go to <a href="https://qa-adm-apps.dev.gokwik.in/login" target="_blank">qa-adm-apps.dev.gokwik.in</a>.
+      Log in with the admin credentials from Section 2.
+    </p>
+    <p>Click <strong>Review Queue</strong> in the left sidebar — your submitted app appears at the top.</p>
+    <figure>
+      <img src="images/step-14-admin-review-queue.png" alt="Admin Portal review queue">
+      <figcaption>Admin Portal &gt; Review Queue — your app waits with status <em>Pending Review</em>.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/step-16-admin-queue-with-app.png" alt="Queue with app-for-testing">
+      <figcaption><code>app-for-testing v1.0.1</code> shown at the top, "just now".</figcaption>
+    </figure>
+    <p>Click <strong>Review</strong> on your app's row, then click <strong>Approve</strong>.</p>
+    <figure>
+      <img src="images/step-17-admin-review-page.png" alt="Admin review page">
+      <figcaption>Review Actions — <strong>Approve</strong> is the green button on the right.</figcaption>
+    </figure>
+  </div>
+
+  <!-- STEP 10 -->
+  <div class="step">
+    <h3><span class="step-num">10</span> Publish the app from the Developer Portal</h3>
+    <p>Switch back to the developer portal tab and reload. The version now shows <strong>Approved</strong>.</p>
+    <figure>
+      <img src="images/step-18-version-approved.png" alt="Version approved">
+      <figcaption>Version Approved — click <strong>Publish Now</strong>.</figcaption>
+    </figure>
+    <p>Click <strong>Publish Now</strong>. The version moves to <strong>Published</strong> and is live on the merchant app store.</p>
+    <figure>
+      <img src="images/step-19-version-published.png" alt="Version published">
+      <figcaption>"Version published successfully! Your agent is now live."</figcaption>
+    </figure>
+  </div>
+
+  <!-- STEP 11 -->
+  <div class="step">
+    <h3><span class="step-num">11</span> Install the app on a merchant store</h3>
+    <p>
+      Open <a href="https://qa-mdashboard.dev.gokwik.in/executive-summary" target="_blank">qa-mdashboard.dev.gokwik.in</a> in the same browser
+      and switch to a test merchant store (e.g. <code>plixkids</code>).
+    </p>
+    <p>Go to <strong>Merchant Apps → App Store</strong>, search for your app, and click <strong>Install</strong>.</p>
+    <figure>
+      <img src="images/step-20-gk-merchant-apps.png" alt="GK Dashboard merchant apps">
+      <figcaption>GK Merchant Dashboard → Merchant Apps → installed apps list.</figcaption>
+    </figure>
+  </div>
+
+  <!-- STEP 12 -->
+  <div class="step">
+    <h3><span class="step-num">12</span> Manually complete install via OAuth token API</h3>
+    <p>
+      Because the redirect URI is the dummy <code>https://google.com</code>, the browser will be redirected away after authorization and the
+      install will not finish on its own. We finish it manually:
+    </p>
+    <ol>
+      <li>Before clicking <strong>Install</strong>, open <strong>DevTools → Network</strong> tab.</li>
+      <li>Click <strong>Install</strong>. In the Network tab, find the request that contains <code>?code=…</code>.</li>
+      <li>Copy the value of the <code>code</code> query parameter.</li>
+    </ol>
+    <figure>
+      <img src="images/step-22-install-network-code.png" alt="Network tab showing code parameter">
+      <figcaption>Network tab → request payload → <code>code</code> is the authorization code we need.</figcaption>
+    </figure>
+    <p>
+      Then take your app's <code>clientId</code> and <code>clientSecret</code> from
+      <strong>Developer Portal → your agent → Credentials</strong>, and run the following <code>curl</code> in a terminal,
+      replacing the empty fields:
+    </p>
+    <pre><code>curl -X 'POST' \
+  'https://qa-os-ecosystem.dev.gokwik.io/api/v1/oauth/token' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "grant_type": "authorization_code",
+    "code": "&lt;code from network tab&gt;",
+    "refresh_token": "string",
+    "clientId": "&lt;your client id&gt;",
+    "clientSecret": "&lt;your client secret&gt;",
+    "redirectUri": "https://google.com"
+  }'</code></pre>
+    <figure>
+      <img src="images/step-21-oauth-curl-command.png" alt="Terminal with curl command">
+      <figcaption>The curl call to <code>/api/v1/oauth/token</code> as run in the terminal.</figcaption>
+    </figure>
+    <p>Once this succeeds (HTTP 200), the app is fully installed on that merchant store and will start receiving webhooks.</p>
+  </div>
+
+  <!-- STEP 13 -->
+  <div class="step">
+    <h3><span class="step-num">13</span> Trigger events and verify webhook delivery</h3>
+    <p>
+      Perform the action that fires your event. Examples:
+    </p>
+    <ul>
+      <li>For <code>products/create</code> → create a product in the merchant admin.</li>
+      <li>For <code>loyalty/points_credited</code> → place an order on the merchant storefront and mark it fulfilled.</li>
+    </ul>
+    <p>
+      Switch to your webhook receiver tab. The new event should appear within a few seconds with the expected payload.
+    </p>
+    <figure>
+      <img src="images/step-23-webhook-received.png" alt="Webhook received in Webhook Bin">
+      <figcaption>Webhook receiver — request received with full headers and body.</figcaption>
+    </figure>
+
+    <div class="callout success">
+      <strong>Pass criteria</strong>
+      Webhook is received exactly once, has the expected <code>event_type</code>, correct <code>merchant_id</code>, and all required fields are present.
+    </div>
+    <div class="callout danger">
+      <strong>Fail criteria</strong>
+      No event received within ~30 seconds, wrong <code>event_type</code>, missing fields, or duplicate events for a single trigger.
+    </div>
+  </div>
+</section>
+
+<!-- ====================== WHY AUTH ====================== -->
+<section id="why-auth">
+  <h2>4. Why we use the OAuth token API</h2>
+  <p>
+    Normally, the install flow works like this:
+  </p>
+  <ol>
+    <li>Merchant clicks <strong>Install</strong> in the GK dashboard.</li>
+    <li>The platform redirects the merchant to the app's <strong>OAuth Redirect URI</strong> with a one-time <code>code</code>.</li>
+    <li>The app's backend exchanges that <code>code</code> for an <strong>access token</strong> by calling <code>POST /api/v1/oauth/token</code>.</li>
+    <li>With the access token, the app finalizes the install and the platform marks it as installed.</li>
+  </ol>
+  <p>
+    During QA, <strong>we do not have a live backend</strong> for the test app — there is no real redirect URI to receive the code.
+    So we set the redirect URI to a placeholder (<code>https://google.com</code>) and become the "app backend" ourselves:
+  </p>
+  <ul>
+    <li>We read the <code>code</code> from the browser's network tab instead of from our backend.</li>
+    <li>We hit <code>POST /api/v1/oauth/token</code> manually with <code>curl</code> using the <code>code</code>, <code>clientId</code>, <code>clientSecret</code>, and <code>redirectUri</code>.</li>
+    <li>The platform responds with the access token, which completes the install on its side and marks the app as installed for that merchant.</li>
+  </ul>
+  <p>
+    Only after this manual exchange will the merchant's events actually fire webhooks for our test app — that's why this step is mandatory.
+  </p>
+</section>
+
+<!-- ====================== EXAMPLES ====================== -->
+<section id="examples">
+  <h2>5. Reference: example tickets we have tested</h2>
+
+  <h3>5.1 Product lifecycle webhooks (Shopify-style)</h3>
+  <p>
+    Added <code>products/create</code>, <code>products/update</code>, and <code>products/delete</code> webhooks so that developer apps
+    installed on a merchant store receive product-change events — same way it already works for orders.
+    Single-product create/update/delete and bulk-create/bulk-delete fire webhooks; <strong>bulk update is intentionally out of scope.</strong>
+  </p>
+  <p>PR: <a href="https://github.com/GoKwik/os-item/pull/56" target="_blank">GoKwik/os-item#56</a></p>
+
+  <h3>5.2 Loyalty — direction-keyed webhook events</h3>
+  <p>
+    Loyalty webhooks were redesigned into two direction-keyed events: <code>loyalty/points_credited</code> and <code>loyalty/points_debited</code>,
+    each with a <code>reason</code> field (<code>EARN</code>, <code>REDEEM</code>, <code>ADJUST_CREDIT</code>, <code>ADJUST_DEBIT</code>,
+    <code>REVERSAL_CREDIT</code>, <code>REVERSAL_DEBIT</code>, <code>EXPIRE</code>) so that every balance change fires a webhook.
+    Idempotency is enforced — the same trigger replayed does not refire the webhook.
+  </p>
+  <p>PR: <a href="https://github.com/GoKwik/os-loyalty/pull/8" target="_blank">GoKwik/os-loyalty#8</a></p>
+</section>
+
+<!-- ====================== TIPS ====================== -->
+<section id="tips">
+  <h2>6. Tips and common gotchas</h2>
+  <ul>
+    <li><strong>VPN drops</strong> — if pages stop loading mid-test, check that Pritunl is still connected.</li>
+    <li><strong>Webhook bin expires</strong> — most free receivers expire in 24–48 hours. If you re-test the next day, create a fresh URL and update the endpoint on the agent.</li>
+    <li><strong>Wrong store</strong> — webhooks only fire for the merchant store where the app is <em>installed</em>. Triggering events on a different store will produce zero webhooks (this is correct behavior, not a bug).</li>
+    <li><strong>Uninstall before reinstall</strong> — if you reinstall the same app, uninstall it first to make sure scopes are refreshed.</li>
+    <li><strong>Network tab clears on redirect</strong> — in DevTools enable <em>Preserve log</em> before clicking <strong>Install</strong>, otherwise the <code>code</code> request will be wiped when the page redirects to google.com.</li>
+    <li><strong>One event = one webhook</strong> — if you see duplicate webhooks for a single action, file a bug; the platform is supposed to deduplicate.</li>
+  </ul>
+</section>
+
+</div>
+</body>
+</html>
